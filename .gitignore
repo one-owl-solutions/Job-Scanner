@@ -1,0 +1,28 @@
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Your data: job DB, applications, CV text, backups, exports
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+backups/
+exports/
+*.xlsx
+
+# CVs and uploads
+*.pdf
+*.docx
+uploads/
+
+# Python clutter
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+CLAUDE.md
+SESSION_LOG.md
+SOURCES_PLAN.md
