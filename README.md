@@ -1,4 +1,4 @@
-# JobBot v0.4
+# JobBot
 
 A small web app that reads your CV, suggests roles (full-time and consulting),
 pulls listings from many sources across the countries you pick, and ranks them
