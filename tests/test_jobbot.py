@@ -246,7 +246,7 @@ def test_score_jobs_pipeline(monkeypatch):
         Job("x", "2", "Store Manager", "B", description="retail"),
     ])
     fake = FakeLLM()
-    monkeypatch.setattr(pipeline, "LLM", lambda key: fake)
+    monkeypatch.setattr(pipeline, "LLM", lambda *a, **k: fake)
     rep = pipeline.score_jobs(Config(anthropic_api_key="k"), db, p, top_n=10)
     assert rep.dropped == 1 and rep.scored == 1
     top = db.shortlist(p.fingerprint(), 0)

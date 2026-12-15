@@ -189,7 +189,7 @@ def score_jobs(cfg: Config, db: DB, profile: Profile, top_n: int = 40,
         return report
 
     try:
-        scorer = LLMScorer(LLM(cfg.anthropic_api_key), cfg.scoring_model)
+        scorer = LLMScorer(LLM(cfg.llm_api_key, cfg.llm_provider), cfg.scoring_model)
     except Exception as e:
         report.errors.append(str(e))
         return report

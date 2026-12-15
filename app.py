@@ -138,10 +138,10 @@ with tabs[0]:
 
         cv_label = st.text_input("Name this CV version (optional)", placeholder="e.g. Data/AI CV Nov 2026",
                                  help="Your Applications tracker records which version was current for each job.")
-        if st.button("Analyse CV", type="primary", disabled=not cfg.anthropic_api_key):
+        if st.button("Analyse CV", type="primary", disabled=not cfg.llm_api_key):
             with st.spinner("Reading your CV…"):
                 try:
-                    profile = build_profile(LLM(cfg.anthropic_api_key), red.text, cfg.profile_model, profile)
+                    profile = build_profile(LLM(cfg.llm_api_key, cfg.llm_provider), red.text, cfg.profile_model, profile)
                     db.save_profile(profile)
                     if profile.keep_redacted_cv:
                         db.save_redacted_cv(red.text)
@@ -150,8 +150,8 @@ with tabs[0]:
                     st.success("Profile built. Pick your target roles below.")
                 except Exception as e:
                     st.error(f"Couldn't build profile: {e}")
-        if not cfg.anthropic_api_key:
-            st.warning("Set ANTHROPIC_API_KEY in .env to analyse the CV.")
+        if not cfg.llm_api_key:
+            st.warning("Set ANTHROPIC_API_KEY or OPENAI_API_KEY in .env to analyse the CV.")
 
     if profile.headline or profile.suggested_roles:
         st.divider()
@@ -642,19 +642,19 @@ with tabs[4]:
             j.location, j.country = loc_hint, geo.infer_country(loc_hint) or ""
         return j
 
-    ready = bool(cfg.anthropic_api_key and (url or pasted.strip()))
+    ready = bool(cfg.llm_api_key and (url or pasted.strip()))
     qb, fb, _ = st.columns([1, 1, 3])
     do_quick = qb.button("Quick fit score", disabled=not ready)
     do_full = fb.button("Full review", type="primary", disabled=not ready)
-    if not cfg.anthropic_api_key:
-        st.warning("Set ANTHROPIC_API_KEY in .env to score jobs.")
+    if not cfg.llm_api_key:
+        st.warning("Set ANTHROPIC_API_KEY or OPENAI_API_KEY in .env to score jobs.")
 
     if do_quick:
         job = build_job()
         if job:
             with st.spinner("Scoring…"):
                 try:
-                    sc = LLMScorer(LLM(cfg.anthropic_api_key), cfg.scoring_model).score(
+                    sc = LLMScorer(LLM(cfg.llm_api_key, cfg.llm_provider), cfg.scoring_model).score(
                         [{**job.to_dict(), "id": job.id}], profile,
                         recent_apps=db.applications_for_scoring(cfg.applied_signal_rounds))
                 except Exception as e:
@@ -711,7 +711,7 @@ with tabs[4]:
         if job:
             with st.spinner("Reviewing…"):
                 try:
-                    rv = review_job(LLM(cfg.anthropic_api_key), cfg.profile_model, job, profile,
+                    rv = review_job(LLM(cfg.llm_api_key, cfg.llm_provider), cfg.profile_model, job, profile,
                                     db.load_redacted_cv())
                 except Exception as e:
                     st.error(f"Review failed: {e}")

@@ -7,6 +7,13 @@ gaps, CV changes and projects to close them. You apply yourself.
 
 ## What's new
 
+**Works with an Anthropic or an OpenAI key**
+- Put either `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` in `.env`. The app uses whichever one is set.
+  If both are set it uses Anthropic, unless you add `LLM_PROVIDER=openai`.
+- Model names follow the provider: Claude Sonnet/Haiku for Anthropic, `gpt-5`/`gpt-5-mini` for OpenAI.
+  Override them with `JOBBOT_PROFILE_MODEL` and `JOBBOT_SCORING_MODEL`.
+- The sidebar shows which provider is active.
+
 **More countries and sources**
 - New search locations: Austria, Ireland, Finland, Estonia, Lithuania, Luxembourg, Poland,
   Australia, Norway and Denmark (plus their main cities). They don't have geo-fit ratings yet.
@@ -38,7 +45,7 @@ gaps, CV changes and projects to close them. You apply yourself.
 - Searching and scoring show a progress bar with a percentage. The step-by-step log is folded under
   "Show progress", with the summary and any warnings below the bar.
 
-Tests: 75 offline tests, up from 55.
+Tests: 87 offline tests, up from 55.
 
 ## Quick start
 
@@ -46,7 +53,7 @@ Tests: 75 offline tests, up from 55.
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env        # add your keys
-pytest -q                   # 75 offline tests, no keys needed
+pytest -q                   # 87 offline tests, no keys needed
 streamlit run app.py
 ```
 
@@ -76,7 +83,7 @@ title matches no role word and fewer than 2 skills appear. Jobs from alert email
 description yet, so they're judged on the title alone and get the benefit of the doubt.
 Dropped jobs aren't checked again until you change your profile.
 
-**2. AI scoring (Claude, in batches of 5).** The highest prefilter scores go to the AI, up to the
+**2. AI scoring (Claude or OpenAI, in batches of 5).** The highest prefilter scores go to the AI, up to the
 "Max jobs to AI-score this run" slider on Find jobs (default 40). It gets your derived profile, not
 your CV, and gives three sub-scores from 0 to 100:
 
@@ -147,6 +154,10 @@ All settings live in `.env` (see `.env.example`). Besides the API keys:
 
 | Setting | Default | What it does |
 |---|---|---|
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | (none) | AI scoring key. Set either one |
+| `LLM_PROVIDER` | (blank) | `anthropic` or `openai`. Blank picks whichever key is set, Anthropic if both |
+| `JOBBOT_PROFILE_MODEL` | `claude-sonnet-5-5` / `gpt-5` | Model for CV analysis and full reviews. A name for the other provider is ignored |
+| `JOBBOT_SCORING_MODEL` | `claude-haiku-5-5` / `gpt-5-mini` | Model for bulk scoring |
 | `JOBBOT_DB` | `data/jobbot.db` | Where the database file lives |
 | `JOBBOT_MAX_AGE_DAYS` | 30 | Archive postings older than this. Saved and applied jobs are never archived |
 | `JOBBOT_APPLIED_SIGNAL_ROUNDS` | 2 | How many search runs your recent applications steer scoring for. 0 turns it off |
